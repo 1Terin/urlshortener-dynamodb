@@ -29,8 +29,11 @@ The Serverless Application Model Command Line Interface (SAM CLI) is an extensio
 # To use the SAM CLI, you need the following tools.
 
 SAM CLI - Install the SAM CLI
+
 Node.js - Install Node.js 22, including the NPM package management tool.
+
 Docker - Install Docker community edition
+
 
 # To build and deploy your application for the first time, run the following in your shell:
 
@@ -60,6 +63,7 @@ The SAM CLI can also emulate your application's API. Use the sam local start-api
 The SAM CLI reads the application template to determine the API's routes and the functions that they invoke. Edit the file by adding below. It will DDb table and API gateWay
 
 # Add a resource to your application
+
 Resources:
   UrlShortenerTable:
     Type: AWS::Serverless::SimpleTable
