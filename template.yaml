@@ -1,0 +1,79 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM App - URL Shortener in TypeScript with DynamoDB
+
+Globals:
+  Function:
+    Timeout: 10
+    Runtime: nodejs20.x
+    MemorySize: 128
+
+Resources:
+  UrlShortenerTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      PrimaryKey:
+        Name: shortId
+        Type: String
+      ProvisionedThroughput:
+        ReadCapacityUnits: 1
+        WriteCapacityUnits: 1
+      TableName: url-shortener-table
+
+  UrlShortenerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dist/app.handler
+      CodeUri: urlshortenerclass/
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref UrlShortenerTable
+      Events:
+        Shorten:
+          Type: Api
+          Properties:
+            Path: /urlshortenerclass
+            Method: POST
+            RestApiId: !Ref UrlShortenerApi
+
+        Redirect:
+          Type: Api
+          Properties:
+            Path: /{shortId}
+            Method: GET
+            RestApiId: !Ref UrlShortenerApi
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref UrlShortenerTable
+
+  UrlShortenerApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      DefinitionBody:
+        swagger: "2.0"
+        info:
+          title: "URL Shortener API"
+        paths:
+          /urlshortenerclass:
+            post:
+              x-amazon-apigateway-integration:
+                httpMethod: POST
+                type: aws_proxy
+                uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
+          "/{shortId}":
+            get:
+              x-amazon-apigateway-integration:
+                httpMethod: POST
+                type: aws_proxy
+                uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
+
+Outputs:
+  ApiUrl:
+    Description: "API Gateway endpoint URL for creating short URLs"
+    Value: !Sub "https://${UrlShortenerApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/urlshortenerclass"
+
+  RedirectUrl:
+    Description: "Base URL for redirecting short URLs (append shortId)"
+    Value: !Sub "https://${UrlShortenerApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"

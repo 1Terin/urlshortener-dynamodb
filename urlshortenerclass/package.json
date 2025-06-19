@@ -1,0 +1,21 @@
+{
+  "name": "urlshortenerclass",
+  "version": "1.0.0",
+  "description": "AWS Lambda URL Shortener",
+  "main": "app.js",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.828.0",
+    "@aws-sdk/lib-dynamodb": "^3.828.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.122",
+    "@types/jest": "^30.0.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "jest": "^30.0.1",
+    "ts-jest": "^29.4.0",
+    "typescript": "^5.4.3"
+  }
+}
