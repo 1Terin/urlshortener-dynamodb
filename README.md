@@ -86,66 +86,67 @@ The SAM CLI reads the application template to determine the API's routes and the
 
 # Add a resource to your application
 
-              Resources:
-                UrlShortenerTable:
-                  Type: AWS::Serverless::SimpleTable
+        Resources:
+          UrlShortenerTable:
+            Type: AWS::Serverless::SimpleTable
+            Properties:
+              PrimaryKey:
+                Name: shortId
+                Type: String
+              ProvisionedThroughput:
+                ReadCapacityUnits: 1
+                WriteCapacityUnits: 1
+              TableName: url-shortener-table
+
+          UrlShortenerFunction:
+            Type: AWS::Serverless::Function
+            Properties:
+              Handler: dist/app.handler
+              CodeUri: urlshortenerclass/
+              Environment:
+                Variables:
+                  TABLE_NAME: !Ref UrlShortenerTable
+              Events:
+                Shorten:
+                  Type: Api
                   Properties:
-                    PrimaryKey:
-                      Name: shortId
-                      Type: String
-                    ProvisionedThroughput:
-                      ReadCapacityUnits: 1
-                      WriteCapacityUnits: 1
-                    TableName: url-shortener-table
+                    Path: /urlshortenerclass
+                    Method: POST
+                    RestApiId: !Ref UrlShortenerApi
 
-                UrlShortenerFunction:
-                  Type: AWS::Serverless::Function
+                Redirect:
+                  Type: Api
                   Properties:
-                    Handler: dist/app.handler
-                    CodeUri: urlshortenerclass/
-                    Environment:
-                      Variables:
-                        TABLE_NAME: !Ref UrlShortenerTable
-                    Events:
-                      Shorten:
-                        Type: Api
-                        Properties:
-                          Path: /urlshortenerclass
-                          Method: POST
-                          RestApiId: !Ref UrlShortenerApi
+                    Path: /{shortId}
+                    Method: GET
+                    RestApiId: !Ref UrlShortenerApi
 
-                      Redirect:
-                        Type: Api
-                        Properties:
-                          Path: /{shortId}
-                          Method: GET
-                          RestApiId: !Ref UrlShortenerApi
+              Policies:
+                - DynamoDBCrudPolicy:
+                    TableName: !Ref UrlShortenerTable
 
-                    Policies:
-                      - DynamoDBCrudPolicy:
-                          TableName: !Ref UrlShortenerTable
+          UrlShortenerApi:
+            Type: AWS::Serverless::Api
+            Properties:
+              StageName: Prod
+              DefinitionBody:
+                swagger: "2.0"
+                info:
+                  title: "URL Shortener API"
+                paths:
+                  /urlshortenerclass:
+                    post:
+                      x-amazon-apigateway-integration:
+                        httpMethod: POST
+                        type: aws_proxy
+                        uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
+                  "/{shortId}":
+                    get:
+                      x-amazon-apigateway-integration:
+                        httpMethod: POST
+                        type: aws_proxy
+                        uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
 
-                UrlShortenerApi:
-                  Type: AWS::Serverless::Api
-                  Properties:
-                    StageName: Prod
-                    DefinitionBody:
-                      swagger: "2.0"
-                      info:
-                        title: "URL Shortener API"
-                      paths:
-                        /urlshortenerclass:
-                          post:
-                            x-amazon-apigateway-integration:
-                              httpMethod: POST
-                              type: aws_proxy
-                              uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
-                        "/{shortId}":
-                          get:
-                            x-amazon-apigateway-integration:
-                              httpMethod: POST
-                              type: aws_proxy
-                              uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
 
 The application template uses AWS Serverless Application Model (AWS SAM) to define application resources. AWS SAM is an extension of AWS CloudFormation with a simpler syntax for configuring common serverless application resources such as functions, triggers, and APIs. For resources not included in the SAM specification, you can use standard AWS CloudFormation resource types.
 
