@@ -4,7 +4,9 @@
   "description": "AWS Lambda URL Shortener",
   "main": "app.js",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "test": "jest",
+    "test:watch": "jest --watchAll"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.828.0",
@@ -14,8 +16,10 @@
     "@types/aws-lambda": "^8.10.122",
     "@types/jest": "^30.0.0",
     "aws-sdk-client-mock": "^4.1.0",
+    "aws-sdk-client-mock-jest": "^4.1.0",
     "jest": "^30.0.1",
     "ts-jest": "^29.4.0",
+    "ts-node": "^10.9.2",
     "typescript": "^5.4.3"
   }
 }
