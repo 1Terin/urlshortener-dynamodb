@@ -1,4 +1,4 @@
-import { UrlShortener } from '../../app'; // adjust if app.ts is elsewhere
+import { UrlShortener } from '../../app'; 
 import { mockClient } from 'aws-sdk-client-mock';
 import {
   DynamoDBDocumentClient,
