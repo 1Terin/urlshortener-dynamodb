@@ -57,18 +57,105 @@ Resources:
           title: "URL Shortener API"
         paths:
           /urlshortenerclass:
+            x-amazon-apigateway-cors:
+              AllowOrigins:
+                - "https://d2zu2ykca69gp3.cloudfront.net" # Corrected line: Removed trailing slash
+              AllowHeaders:
+                - "Content-Type"
+                - "X-Amz-Date"
+                - "Authorization"
+                - "X-Api-Key"
+                - "X-Amz-Security-Token"
+              AllowMethods:
+                - "POST"
+                - "OPTIONS"
+              MaxAge: 300
             post:
               x-amazon-apigateway-integration:
                 httpMethod: POST
                 type: aws_proxy
                 uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
+            options:
+              summary: CORS preflight
+              consumes:
+                - application/json
+              produces:
+                - application/json
+              x-amazon-apigateway-integration:
+                type: mock
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+                      method.response.header.Access-Control-Allow-Methods: "'POST,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Origin: "'https://d2zu2ykca69gp3.cloudfront.net'"
+                    responseTemplates:
+                      application/json: ""
+              responses:
+                '200':
+                  description: Default response for CORS preflight
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: string
+                    Access-Control-Allow-Methods:
+                      type: string
+                    Access-Control-Allow-Headers:
+                      type: string
+                  schema:
+                    type: object
           "/{shortId}":
+            x-amazon-apigateway-cors:
+              AllowOrigins:
+                - "https://d2zu2ykca69gp3.cloudfront.net"
+              AllowHeaders:
+                - "Content-Type"
+                - "X-Amz-Date"
+                - "Authorization"
+                - "X-Api-Key"
+                - "X-Amz-Security-Token"
+              AllowMethods:
+                - "GET"
+                - "OPTIONS"
+              MaxAge: 300
             get:
               x-amazon-apigateway-integration:
                 httpMethod: POST
                 type: aws_proxy
                 uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UrlShortenerFunction.Arn}/invocations"
-
+            options:
+              summary: CORS preflight
+              consumes:
+                - application/json
+              produces:
+                - application/json
+              x-amazon-apigateway-integration:
+                type: mock
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+                      method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Origin: "'https://d2zu2ykca69gp3.cloudfront.net'"
+                    responseTemplates:
+                      application/json: ""
+              responses:
+                '200':
+                  description: Default response for CORS preflight
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: string
+                    Access-Control-Allow-Methods:
+                      type: string
+                    Access-Control-Allow-Headers:
+                      type: string
+                  schema:
+                    type: object
 Outputs:
   ApiUrl:
     Description: "API Gateway endpoint URL for creating short URLs"
