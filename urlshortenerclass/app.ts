@@ -12,17 +12,15 @@ const REGION = process.env.AWS_REGION || "ap-south-1";
 const client = new DynamoDBClient({ region: REGION });
 const ddbDocClient = DynamoDBDocumentClient.from(client);
 
-// Define standard CORS headers for JSON responses
 const CORS_HEADERS_JSON = {
-  'Access-Control-Allow-Origin': 'https://d2zu2ykca69gp3.cloudfront.net', // YOUR CLOUDFRONT DOMAIN
-  'Access-Control-Allow-Methods': 'POST,GET,OPTIONS', // Include all methods your API supports
-  'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token', // All headers your frontend might send
+  'Access-Control-Allow-Origin': 'https://d2zu2ykca69gp3.cloudfront.net', 
+  'Access-Control-Allow-Methods': 'POST,GET,OPTIONS', 
+  'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token', 
   'Content-Type': 'application/json'
 };
 
-// Define standard CORS headers for redirect responses (optional, but good for consistency)
 const CORS_HEADERS_REDIRECT = {
-  'Access-Control-Allow-Origin': 'https://d2zu2ykca69gp3.cloudfront.net', // YOUR CLOUDFRONT DOMAIN
+  'Access-Control-Allow-Origin': 'https://d2zu2ykca69gp3.cloudfront.net', 
   'Access-Control-Allow-Methods': 'POST,GET,OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'
 };
@@ -60,9 +58,6 @@ export class UrlShortener {
         let isUnique = false;
         do {
           shortId = Math.random().toString(36).substring(2, 8);
-          // IMPROVEMENT: Check for uniqueness in DynamoDB before confirming
-          // For now, retaining original logic, but in production, you'd do a GetCommand here
-          // to ensure the generated shortId doesn't already exist.
           isUnique = true; 
         } while (!isUnique);
 
@@ -109,27 +104,23 @@ export class UrlShortener {
         if (!Item || !Item.longUrl) {
           return {
             statusCode: 404,
-            headers: CORS_HEADERS_JSON, // ADDED CORS HEADERS
+            headers: CORS_HEADERS_JSON, 
             body: JSON.stringify({ message: "Short URL not found." }),
           };
         }
 
-        // For a 301 redirect, CORS headers are typically not strictly necessary
-        // on the redirect response itself, as the browser is performing a navigation.
-        // However, including Access-Control-Allow-Origin can sometimes help with
-        // preflight checks if the redirect chain involves more complex scenarios.
         return {
           statusCode: 301,
           headers: {
             Location: Item.longUrl,
-            ...CORS_HEADERS_REDIRECT // Optionally include minimal CORS headers for redirects
+            ...CORS_HEADERS_REDIRECT 
           },
           body: "",
         };
       } else {
         return {
           statusCode: 405,
-          headers: CORS_HEADERS_JSON, // ADDED CORS HEADERS
+          headers: CORS_HEADERS_JSON, 
           body: JSON.stringify({ message: "Method not allowed" }),
         };
       }
@@ -137,7 +128,7 @@ export class UrlShortener {
       console.error("An unexpected error occurred:", error);
       return {
         statusCode: 500,
-        headers: CORS_HEADERS_JSON, // ADDED CORS HEADERS for error responses
+        headers: CORS_HEADERS_JSON, 
         body: JSON.stringify({ error: "An internal server error occurred.", details: (error as Error).message }),
       };
     }
